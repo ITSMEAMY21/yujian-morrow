@@ -1,4 +1,6 @@
-const tag='morrow-cache-1797865572366';const files=['./','./?v=31','./ios.html?v=31','./ios.html','./index.html','./manifest.webmanifest','./mark-192.png','./mark-512.png'];
-self.addEventListener('install',evt=>evt.waitUntil(caches.open(tag).then(async cache=>{await cache.addAll(files);await self.skipWaiting()})));
-self.addEventListener('activate',evt=>evt.waitUntil(caches.keys().then(async a=>{await Promise.all(a.filter(x=>x.startsWith('morrow-cache-')&&x!==tag).map(x=>caches.delete(x)));await self.clients.claim()})));
-self.addEventListener('fetch',evt=>{if(evt.request.method!=='GET'||!files.some(x=>new URL(x,self.registration.scope).href===evt.request.url))return;evt.respondWith(fetch(evt.request).then(async r=>{if(r.ok){const c=await caches.open(tag);await c.put(evt.request,r.clone())}return r}).catch(()=>caches.match(evt.request)))})
+'use strict';
+self.addEventListener('install',e=>e.waitUntil(self.skipWaiting()));
+self.addEventListener('activate',e=>e.waitUntil((async()=>{
+ for(const k of await caches.keys())if(k.startsWith('morrow-cache-'))await caches.delete(k);
+ await self.clients.claim()
+})()));
