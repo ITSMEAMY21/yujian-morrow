@@ -1,0 +1,4 @@
+const tag='morrow-cache-1797845431057';const files=['./','./index.html','./manifest.webmanifest','./mark-192.png','./mark-512.png'];
+self.addEventListener('install',evt=>evt.waitUntil(caches.open(tag).then(async cache=>{await cache.addAll(files);await self.skipWaiting()})));
+self.addEventListener('activate',evt=>evt.waitUntil(caches.keys().then(async a=>{await Promise.all(a.filter(x=>x.startsWith('morrow-cache-')&&x!==tag).map(x=>caches.delete(x)));await self.clients.claim()})));
+self.addEventListener('fetch',evt=>{if(evt.request.method!=='GET'||!files.some(x=>new URL(x,self.registration.scope).href===evt.request.url))return;evt.respondWith(fetch(evt.request).catch(()=>caches.match(evt.request)))})
